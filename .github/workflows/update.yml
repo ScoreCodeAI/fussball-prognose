@@ -39,6 +39,7 @@ jobs:
           git add docs/archiv_spiele.json || true
           git add docs/odds_archiv.json || true
           git add docs/rf_plus.json || true
+          git add docs/erfahrung.json || true
           git add archiv/sportsapi.json.gz || true
           git add docs/logos || true
           git commit -m "Daten-Update $(date +'%Y-%m-%d')" || echo "Keine Aenderungen"
