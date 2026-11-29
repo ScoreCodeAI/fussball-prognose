@@ -374,6 +374,14 @@ def stacking_modell(modelle, bt, live_p, ergebnis, eintrag, qual_roh, woche_star
         ergebnis["bewertung"] = bewertung.berechne(bt, log)
     except Exception as ex:
         log("Bewertung fehlgeschlagen:", ex)
+    try:                                   # 🧩 Eigene Erfahrung je Modell (Modell gegen seine eigenen Quoten)
+        import erfahrung
+        grenze = pd.Timestamp(woche_start).strftime("%Y-%m-%d")
+        erf = {"grenze": grenze, "modelle": erfahrung.berechne(dict(bt, st=st_bt), grenze, log)}
+        with open(os.path.join(ORDNER, "docs", "erfahrung.json"), "w", encoding="utf-8") as f:
+            json.dump(erf, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as ex:
+        log("Erfahrung fehlgeschlagen:", ex)
     try:                     # MASTER: Rueckblick-Bilanz je Modell und Markt (nur Anzeige auf der Seite)
         import master_gewichte
         ergebnis["master_gew"] = master_gewichte.aus_bt(dict(bt, st=st_bt or []), log)
