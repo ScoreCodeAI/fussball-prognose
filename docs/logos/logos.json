@@ -109,6 +109,7 @@
 "Exeter": "exeter.png",
 "FC Koln": "fckoln.png",
 "Falkirk": "falkirk.png",
+"FeralpiSalo": "feralpisalo.png",
 "Feyenoord": "feyenoord.png",
 "Fiorentina": "fiorentina.png",
 "Fleetwood Town": "fleetwoodtown.png",
@@ -179,6 +180,7 @@
 "Lille": "lille.png",
 "Liverpool": "liverpool.png",
 "Lommel SK": "lommelsk.png",
+"Lorca": "lorca.png",
 "Lorient": "lorient.png",
 "Luton": "luton.png",
 "Lyon": "lyon.png",
@@ -324,8 +326,10 @@
 "Woking": "woking.png",
 "Wolfsburg": "wolfsburg.png",
 "Wolves": "wolves.png",
+"Worthing": "worthing.png",
 "Wrexham": "wrexham.png",
 "Wycombe": "wycombe.png",
+"Yeovil": "yeovil.png",
 "York": "york.png",
 "Zwolle": "zwolle.png"
 }
