@@ -2000,6 +2000,12 @@ body .days.unten{position:static;margin:2px 0 10px;padding:4px 2px 8px;backgroun
 .agk{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:11px 6px;border-bottom:1px solid #ffffff14;cursor:pointer}.agp{font-size:22px;text-align:center;color:#fff;font-weight:800}
 .agm small{color:#f7d77c;font-size:10px;letter-spacing:1px}.agt{color:#fff;font-size:14px;font-weight:700;margin:2px 0}.agx{display:flex;gap:6px;align-items:center;margin:3px 0}.agx b{color:#fff;font-size:15px}
 .agmk{font-size:10px;font-weight:800;color:#241500;background:linear-gradient(135deg,#e8c46a,#fff1b8);border-radius:6px;padding:2px 6px}.agm small+small,.agm div small{color:#a9ffcf;letter-spacing:0}.agr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.qbal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:16px;border:2px solid #fff;background:linear-gradient(135deg,#2a2f45,#0c1124 50%,#2a2f45);box-shadow:0 0 14px #ffffff55,inset 0 0 18px #ffffff14}
+.qbal>div{text-align:center;background:#ffffff0c;border-radius:10px;padding:6px 2px}.qbal b{display:block;color:#fff;font-size:14px}.qbal small{font-size:9.5px;color:#9fb3d9}.qbal .qg b{color:#ffd34d;font-size:16px;text-shadow:0 0 8px #ffd34d88}
+.gz{padding:12px 4px;border-bottom:1px solid #ffffff14;cursor:pointer}.gz>small{color:#f7d77c;font-size:10.5px;letter-spacing:1px}.gzt{color:#fff;font-size:14.5px;font-weight:700;margin:3px 0 7px}
+.gzb{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.gzr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.gzi{font-size:10.5px;color:#f7d77c;margin-top:7px;line-height:1.5}
+.gtip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:14px;border:2px solid #fff3c4;background:linear-gradient(135deg,#a07a2c,#f5d77a 35%,#fff6cf 50%,#e8c46a 65%,#9c7428);box-shadow:0 0 14px #ffd34d88,inset 0 1px 0 #fff;margin:4px 0}
+.gtip span{font-size:10.5px;font-weight:800;color:#3a2600;text-transform:uppercase}.gtip b{font-size:20px;font-weight:900;color:#241500;text-shadow:0 1px 0 #fff8}
 .nqz{display:block;font-size:10.5px;color:#9fb3d9;margin-top:2px}.nwid{color:#ffcf4d}.nxg{font-size:11px;color:#c9d3f5;background:#ffffff0a;border:1px solid #ffffff1a;border-radius:10px;padding:6px 9px;margin:6px 0}
 .ndet{border:2px solid #ff3df2aa!important;box-shadow:0 0 18px #ff3df255}.n2c{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nxw{background:#ffffff0d;border-radius:10px;padding:7px;margin:6px 0;font-size:11.5px}.nxw b{display:block;color:#fff;margin-bottom:3px}.nxw small{display:block;color:#b9c4e6;font-size:10.5px}
 .nsun{display:flex;gap:4px;margin:3px 0}.nsun i,.nsp i{font-style:normal;font-weight:700;border-radius:6px;padding:1px 6px;font-size:11px}.nS{background:#2bf5a0;color:#022}.nU{background:#9aa6c4;color:#022}.nN{background:#ff5f7e;color:#fff}
@@ -2976,7 +2982,17 @@ function scTipp1(s,mid,mk,v){const {B}=scDaten(mid,mk,v),p=neuP(s,mid,v);if(!p||
 function scTipps(mid,mk,v){const T=[];for(const s of D.spiele.filter(s=>s.datum==S.tag)){let t;
   if(v=="alle"){const L=["ges","ha","h2h"].map(w=>scTipp1(s,mid,mk,w)).filter(Boolean);if(L.length<2||L.some(x=>x.k!=L[0].k))continue;t=L.reduce((a,b)=>b.ist<a.ist?b:a)}else t=scTipp1(s,mid,mk,v);
   if(t)T.push(t)}return T.sort((a,b)=>b.ist-a.ist)}
-function scZeile(t,i){const s=t.s,r=res(s),h=r?t.win(r):null,k2=x=>x.toFixed(2).replace(".",",");
+
+/* Info-Balken: Gesamtquote (alle gezeigten Einzel-Tipps multipliziert, nur zur Einschätzung) */
+function quotenBalken(T){if(!T.length)return"";const g=T.reduce((a,t)=>a*t.q,1),o=T.reduce((a,t)=>a+t.q,0)/T.length;let h=0,v=0,of=0;T.forEach(t=>{const r=res(t.s);const w=r?t.win(r):null;w==null?of++:w?h++:v++});
+ const f=x=>x>=1000?Math.round(x).toLocaleString("de-DE"):kom(x.toFixed(2));
+ return `<div class="qbal"><div><b>${T.length}</b><small>Spielpaarungen</small></div><div class="qg"><b>@ ${f(g)}</b><small>Gesamtquote</small></div><div><b>@ ${kom(o.toFixed(2))}</b><small>Ø Quote</small></div><div><b><span style="color:#2bf5a0">${h}✓</span> <span style="color:#ff8fa6">${v}✕</span>${of?` <span style="color:#9fb3d9">${of}…</span>`:""}</b><small>Stand</small></div></div>`}
+
+function scZeileGold(t,i){const s=t.s,r=res(s),h=r?t.win(r):null,k2=x=>x.toFixed(2).replace(".",","),lb=t.lab.replace(/^1\. TOR: |^2\.HZ NÄCHSTES TOR: /,"");
+ return `<div class="gz" onclick="neuAuf(${s.id})"><small>${NSTAG(s)}</small><div class="gzt">${s.heim} – ${s.gast}</div>
+ <div class="gzb"><div class="gtip"><span>${KMK[t.mk]}</span><b>${lb}</b></div><div class="gzr"><span class="p4q">@ ${kom(t.q.toFixed(2))}</span><span class="kmk ${h==null?'of':h?'ok':'no'}">${h==null?'…':h?'✓':'✕'}</span></div></div>
+ <div class="gzi"><b class="nstern">${"★".repeat(t.stern)}${"☆".repeat(5-t.stern)}</b> · <b style="color:#29d9ff">${t.nM} von ${t.nM} Modellen einig</b> · Modelle sagen Ø ${k2(t.x)} % · bisher Ø <b style="color:#2bf5a0">${k2(t.ist)} %</b></div></div>`}
+function scZeile(t,i){const s=t.s,r=res(s),h=r?t.win(r):null,k2=x=>x.toFixed(2).replace(".",",");if(t.mid=="konsens")return scZeileGold(t,i);
  return `<div class="klr" onclick="neuAuf(${s.id})" style="cursor:pointer"><div class="kltx"><small>${NSTAG(s)}</small>${s.heim} vs ${s.gast}: <b>${t.lab}</b><small class="nqz">${t.mid=="konsens"?`<b class="nstern">${"★".repeat(t.stern)}${"☆".repeat(5-t.stern)}</b> · <b style="color:#29d9ff">${t.nM} von ${t.nM} Modellen mit Tipp einig</b> · Modelle sagen Ø ${k2(t.x)} % · bisher eingetreten Ø <b style="color:#2bf5a0">${k2(t.ist)} %</b>`:`Modell sagt ${k2(t.x)} % · bei dieser eigenen Quote bisher eingetreten <b style="color:#2bf5a0">${k2(t.ist)} %</b> (${t.n} Spiele)`}</small></div><span class="p4q">@ ${kom(t.q.toFixed(2))}</span><div class="klm"><span class="kmk ${h==null?'of':h?'ok':'no'}">${h==null?'…':h?'✓':'✕'}</span></div></div>`}
 
 /* 🗳 Konsens B (Kontra 0): jedes Modell tippt für sich allein – Tipp nur, wenn ALLE Modelle mit Tipp denselben Ausgang wählen */
@@ -3004,25 +3020,26 @@ function renderNSc(){S.scm=KMK[S.scm]?S.scm:"x1";S.scmod=S.scmod||"rf";S.scv=S.s
  $("neulist").innerHTML=`${neuDet(mk)}<h3>🧩 ${mid=="konsens"?"🗳 Konsens B":String(mid).startsWith("master_")?"⭐ Master "+G[1]:nmName(mid)} · ${KMK[mk]}</h3><div class="ngri">Jedes Modell für sich allein, gegen <b>seine eigenen Quoten</b>: Je Spiel nimmt das Modell den Ausgang, der bei seiner eigenen Quote bisher am häufigsten wirklich gekommen ist. Kein Buchmacher, kein Mischen.</div>
  ${gtab}${mods}${sicht}${neuMkSw("scm","renderNSc()")}${filt}${nReset("renderNSc",["scm","scmod","scv","scgr","scqb","scan","scqon"])}
  <h3 style="margin-top:14px">🎯 Tipps ${dm(S.tag)} <span>${TT.length} Spielpaarungen</span></h3>
- <div class="card p4c"><div class="klst" style="display:block">${TT.map(scZeile).join("")||'<p class="msub">Keine Tipps (noch zu wenig Erfahrung des Modells in diesem Markt).</p>'}</div></div>
+ ${istM?quotenBalken(TT):""}<div class="card p4c"><div class="klst" style="display:block">${TT.map(scZeile).join("")||'<p class="msub">Keine Tipps (noch zu wenig Erfahrung des Modells in diesem Markt).</p>'}</div></div>
  <div class="p4ctl"><button class="p4qb${S.sctab?' on':''}" onclick="S.sctab=!S.sctab;renderNSc()">${S.sctab?'▾':'▸'} Erfahrungs-Tabelle des Modells (1 / X / 2 getrennt)</button></div>${S.sctab&&!istM?tab:""}<div class="nxg">Grundlage: alle Spiele mit Ergebnis, die das Modell vorher prognostiziert hat (Archiv + vergangene Tage). Die Menge wächst jeden Tag.</div>`}
 
 /* ---------- 🤖 MASTER-AGENT: ein Modell (oder Master) · alle 12 Märkte · je Spiel der beste Markt · nur die Top 5 ---------- */
 function agTipp(s,mid,mk){if(mid=="konsens")return scKonsens1(s,mk,"ges");if(String(mid).startsWith("master_")){const g=NEU_GR.find(x=>"master_"+x[0]==mid);return scKonsens1(s,mk,"ges",g[3])}
  const t=scTipp1(s,mid,mk,"ges");if(t)t.stern=scStern(t.ist);return t}
-function renderNAg(){S.agmod=S.agmod||"konsens";S.agn=S.agn||5;const mid=S.agmod,tag=D.spiele.filter(s=>s.datum==S.tag);
- const B=[];for(const s of tag){let b=null;for(const mk of Object.keys(KMK)){const t=agTipp(s,mid,mk);if(t&&(!b||t.stern>b.stern||(t.stern==b.stern&&t.ist>b.ist)))b=t}if(b)B.push(b)}
+function renderNAg(){S.agmod=S.agmod||"konsens";S.agn=S.agn||5;if(S.agq==null)S.agq=true;const mid=S.agmod,tag=D.spiele.filter(s=>s.datum==S.tag);
+ const B=[];for(const s of tag){let b=null;for(const mk of Object.keys(KMK)){const t=agTipp(s,mid,mk);if(t&&S.agq&&(t.q<1.8||t.q>4.5))continue;if(t&&(!b||t.stern>b.stern||(t.stern==b.stern&&t.ist>b.ist)))b=t}if(b)B.push(b)}
  B.sort((a,b)=>b.stern-a.stern||b.ist-a.ist);const T=B.slice(0,S.agn);
  const nm=mid=="konsens"?"🗳 Konsens":String(mid).startsWith("master_")?"⭐ Master "+NEU_GR.find(x=>"master_"+x[0]==mid)[1]:nmName(mid);
  const knopf=(k,n)=>`<div class="${mid==k?'on':''}" onclick="S.agmod='${k}';renderNAg()">${n}</div>`;
  const wahl=`<div class="ngri">🗳 KONSENS & MASTER</div><div class="nmods">${knopf("konsens","🗳 Konsens")}${NEU_GR.slice(1).map(g=>knopf("master_"+g[0],"⭐ "+g[1])).join("")}</div>`+
   NEU_GR.slice(1).map(g=>`<div class="ngri">${g[1].toUpperCase()}</div><div class="nmods">${g[3].map(k=>knopf(k,nmName(k))).join("")}</div>`).join("");
  const lb=t=>t.lab.replace(/^1\. TOR: |^2\.HZ NÄCHSTES TOR: /,""),med=["🥇","🥈","🥉","4.","5.","6.","7.","8.","9.","10."];
- const karte=(t,i)=>{const s=t.s,r=res(s),h=r?t.win(r):null;return `<div class="agk" onclick="neuAuf(${s.id})"><div class="agp">${med[i]}</div><div class="agm"><small>${NSTAG(s)}</small><div class="agt">${s.heim} – ${s.gast}</div><div class="agx"><span class="agmk">${KMK[t.mk]}</span><b>${lb(t)}</b></div><div><b class="nstern">${"★".repeat(t.stern)}${"☆".repeat(5-t.stern)}</b> <small>bisher ${t.ist.toFixed(2).replace(".",",")} %${t.nM?` · ${t.nM} Modelle einig`:""}</small></div></div><div class="agr"><span class="p4q">@ ${kom(t.q.toFixed(2))}</span><span class="kmk ${h==null?'of':h?'ok':'no'}">${h==null?'…':h?'✓':'✕'}</span></div></div>`};
+ const karte=(t,i)=>{const s=t.s,r=res(s),h=r?t.win(r):null;return `<div class="agk" onclick="neuAuf(${s.id})"><div class="agp">${med[i]}</div><div class="agm"><small>${NSTAG(s)}</small><div class="agt">${s.heim} – ${s.gast}</div><div class="gtip"><span>${KMK[t.mk]}</span><b>${lb(t)}</b></div><div><b class="nstern">${"★".repeat(t.stern)}${"☆".repeat(5-t.stern)}</b> <small>bisher ${t.ist.toFixed(2).replace(".",",")} %${t.nM?` · ${t.nM} Modelle einig`:""}</small></div></div><div class="agr"><span class="p4q">@ ${kom(t.q.toFixed(2))}</span><span class="kmk ${h==null?'of':h?'ok':'no'}">${h==null?'…':h?'✓':'✕'}</span></div></div>`};
  $("nagl").innerHTML=`${neuDet("x1")}<h3>🤖 Master-Agent · ${nm} <span>${tag.length} Spiele geprüft</span></h3><div class="ngri">Der Agent nimmt das gewählte Modell, prüft für jedes Spiel <b>alle 12 Wettmärkte</b> und behält je Spiel nur den <b>besten Markt</b>. Davon zeigt er nur die besten ${S.agn} – sortiert nach Sternen und bisheriger Trefferquote. Jede Spielpaarung nur einmal, keine Kombi.</div>
  <div class="nmods">${[3,5,10].map(n=>`<div class="${S.agn==n?'on':''}" onclick="S.agn=${n};renderNAg()">Top ${n}</div>`).join("")}</div>
- <div class="card p4c">${T.map(karte).join("")||'<p class="msub">Heute keine Tipps für diese Auswahl.</p>'}</div>
- ${nReset("renderNAg",["agmod","agn"])}${wahl}`}
+ <div class="nmods" style="grid-template-columns:1fr"><div class="${S.agq?'on':''}" onclick="S.agq=!S.agq;renderNAg()">💰 Quoten 1,80 – 4,50 ${S.agq?"AN":"AUS"}<small>${S.agq?"nur Märkte mit eigener Quote zwischen 1,80 und 4,50":"aus = alle Quoten (oft 2. HZ Over 0,5 / Doppelte Chance)"}</small></div></div>
+ ${quotenBalken(T)}<div class="card p4c">${T.map(karte).join("")||'<p class="msub">Heute keine Tipps für diese Auswahl.</p>'}</div>
+ ${nReset("renderNAg",["agmod","agn","agq"])}${wahl}`}
 /* ---------- ⚽ SPIELE: Länder · Ligen · Teams ---------- */
 function renderNSp(){S.nspm=KMK[S.nspm]?S.nspm:"x1";const mk=S.nspm,tag=D.spiele.filter(s=>s.datum==S.tag),LD=D.laender||[],land=c=>LD.find(l=>l.ligen.some(g=>g.code==c));
  const da=[...new Set(tag.map(s=>(land(s.liga)||{name:"Weitere"}).name))];if(S.nspl&&!da.includes(S.nspl))S.nspl=null;
