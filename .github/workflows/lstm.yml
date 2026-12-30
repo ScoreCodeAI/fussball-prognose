@@ -1,0 +1,51 @@
+name: LSTM
+
+on:
+  workflow_run:
+    workflows: ["Taegliches Update"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      werte:
+        description: "Hier einfügen, was die Seite kopiert hat"
+        required: true
+        default: "alle"
+
+permissions:
+  contents: write
+
+jobs:
+  lstm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pakete installieren
+        run: |
+          pip install requests pandas numpy scipy
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: LSTM lernen (von Hand gestartet)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          WERTE: ${{ inputs.werte }}
+        run: python lstm.py lernen "$WERTE"
+      - name: Neue Tipps rechnen (jeden Morgen automatisch)
+        if: github.event_name == 'workflow_run'
+        run: python lstm.py tippen
+      - name: Speichern
+        run: |
+          git config user.name "score-code-bot"
+          git config user.email "actions@users.noreply.github.com"
+          mkdir -p docs/lstm lstm_netze
+          git add -A docs/lstm lstm_netze
+          git commit -m "LSTM $(date +'%Y-%m-%d %H:%M')" || echo "Keine Aenderungen"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
