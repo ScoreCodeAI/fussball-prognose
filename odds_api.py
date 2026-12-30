@@ -52,6 +52,8 @@ def _aehnlich(a, b):
     a, b = _norm(a), _norm(b)
     if not a or not b:
         return 0.0
+    if a == b:
+        return 1.0                      # genau gleich gewinnt immer (Dundee ist nicht Dundee United)
     if a in b or b in a:
         return 0.95
     return difflib.SequenceMatcher(None, a, b).ratio()

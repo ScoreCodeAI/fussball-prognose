@@ -1,4 +1,4 @@
-# ===== LSTM PRO1 · ein eigenes LSTM je Wettmarkt =====
+# ===== LSTM PRO2 · ein eigenes LSTM je Wettmarkt =====
 # Jeder Markt hat sein eigenes Netz, eigene Einstellungen und eigene Dateien. Kein Markt sieht einen anderen.
 # Das LSTM liest je Team die letzten Spiele der Reihe nach (Tore, Halbzeit, Schuesse, Ecken, Karten, Gegner, Ort).
 # KEINE Buchmacher-Quoten, KEINE anderen Modelle als Eingabe.
@@ -10,6 +10,7 @@
 #   - Einstell-Pruefung: stoppt das Lernen rechtzeitig, zum Vergleichen von Einstellungen
 #   - End-Pruefung: Spiele, die das Netz nie gesehen hat = ehrliche Trefferquote
 #   - Danach lernt dasselbe Netz mit allen Spielen neu und macht die Tipps fuer kommende Spiele.
+import gzip
 import json
 import os
 import sys
@@ -325,11 +326,37 @@ def spiele_schreiben(H):
     for r in H[H["Date"] >= ab].itertuples():
         hz = "" if pd.isna(r.HTHG) or pd.isna(r.HTAG) else f"{int(r.HTHG)}:{int(r.HTAG)}"
         neu[schluessel(r)] = [neu.get(schluessel(r), [""])[0], f"{int(r.HG)}:{int(r.AG)}", hz]
+    try:                                            # Uhrzeiten vergangener Spiele stehen nur im Archiv der Seite
+        for x in json.load(open(os.path.join(HIER, "docs", "archiv_spiele.json"), encoding="utf-8")):
+            k = f"{x['datum']}|{x['liga']}|{x['heim']}|{x['gast']}"
+            if k in neu and not neu[k][0]:
+                neu[k][0] = x.get("zeit") or ""
+    except Exception as ex:
+        log("ℹ️ Uhrzeiten aus dem Archiv nicht geladen:", ex)
     for s in json.load(open(os.path.join(HIER, "docs", "daten.json"), encoding="utf-8"))["spiele"]:
         k = f"{s['datum']}|{s['liga']}|{s['heim']}|{s['gast']}"
         a = neu.get(k, ["", "", ""])
         neu[k] = [s.get("zeit") or a[0], s.get("ergebnis") or a[1], s.get("ergebnis_ht") or a[2]]
     schreiben("spiele", dict(sorted(neu.items())))
+    handy_daten(H)
+
+
+def handy_daten(H, ab="2014-07-01"):
+    """Alle Spiele klein verpackt, damit START auf dem Handy selbst lernen kann.
+    Zwei Dateien: fertige Saisons (aendern sich fast nie) und die laufende Saison (taeglich neu)."""
+    heute = pd.Timestamp.today()
+    schnitt = pd.Timestamp(heute.year - (heute.month < 7), 7, 1)
+    os.makedirs(AUS, exist_ok=True)
+    for name, h in (("handy_alt", H[(H["Date"] >= pd.Timestamp(ab)) & (H["Date"] < schnitt)]), ("handy_neu", H[H["Date"] >= schnitt])):
+        teams, ligen = sorted(set(h["Home"]) | set(h["Away"])), sorted(set(h["Div"]))
+        tn, ln = {t: i for i, t in enumerate(teams)}, {t: i for i, t in enumerate(ligen)}
+        kopf = json.dumps({"n": len(h), "teams": teams, "ligen": ligen}, ensure_ascii=True).encode()
+        tage = (h["Date"] - pd.Timestamp("2010-01-01")).dt.days.to_numpy("<u2")
+        roh = np.where(np.isfinite(h[ROH]), np.clip(h[ROH].fillna(0), 0, 254), 255).astype(np.uint8)
+        inhalt = len(kopf).to_bytes(4, "little") + kopf + tage.tobytes() + h["Home"].map(tn).to_numpy("<u2").tobytes() + \
+            h["Away"].map(tn).to_numpy("<u2").tobytes() + h["Div"].map(ln).to_numpy("u1").tobytes() + roh.T.tobytes()
+        with open(os.path.join(AUS, name + ".gz"), "wb") as f:
+            f.write(gzip.compress(inhalt, 9, mtime=0))
 
 
 def treffer(P, Y):
@@ -338,6 +365,8 @@ def treffer(P, Y):
 
 
 def lernen(text):
+    if text.strip() == "tippen":
+        return tippen()
     maerkte, p = werte_lesen(text)
     H = aufbereiten(historie())
     D = Daten(H, ziel_spiele(H))

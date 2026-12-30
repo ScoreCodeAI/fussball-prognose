@@ -84,6 +84,8 @@ def saison():
 def alle_spiele():
     hist = historie()
     df = pd.concat([hist, saison()])
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce").astype("datetime64[ns]")   # auch wenn keine Saison-Datei erreichbar ist
+    hist["Date"] = hist["Date"].astype("datetime64[ns]")
     df["HG"] = pd.to_numeric(df["HG"], errors="coerce")
     df["AG"] = pd.to_numeric(df["AG"], errors="coerce")
     df = df.dropna(subset=["Date", "Home", "Away", "HG", "AG"])
