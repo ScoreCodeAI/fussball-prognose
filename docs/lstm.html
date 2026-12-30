@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Score Code Agent · LSTM PRO1</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060f;--p:#0d1024;--l:#262d60;--cy:#22e4ff;--mg:#e449ff;--gr:#2bf5a0;--rd:#ff5d88;--go:#ffd166;--tx:#e8ecff;--mu:#a3a9d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,system-ui,sans-serif}
+button,a.start{font:inherit;color:inherit;cursor:pointer}.w{max-width:520px;margin:auto;padding:14px 14px 60px}
+h1,h2,h3{font-family:Orbitron,sans-serif;margin:0;letter-spacing:.04em}h1{font-size:20px}h2{font-size:15px;color:var(--cy)}h3{font-size:14px}
+.k{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:14px;margin:12px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mu{color:var(--mu);font-size:13px}.r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.b{min-height:46px;border-radius:12px;border:1px solid var(--cy);background:#0a1a33;padding:6px 10px;font-weight:600;font-size:14px;width:100%}
+.start{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:56px;border:0;border-radius:14px;background:linear-gradient(90deg,#22e4ff,#2bf5a0);color:#03101a!important;font:900 16px Orbitron,sans-serif;margin-top:12px;padding:8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}.day{flex:none;min-width:74px;text-align:center;padding:9px 6px 7px;border-radius:14px;background:var(--p);border:1px solid var(--l)}
+.day b{display:block;font:700 12px Orbitron,sans-serif;color:var(--mu)}.day span{font-size:15px;font-weight:700}.day i{display:block;font-style:normal;font-size:12px;color:var(--mu)}
+.day.on{background:linear-gradient(160deg,#00a5d6,#2b6bff 45%,#9a3dff);border:2px solid #fff;box-shadow:0 0 16px #29d9ff}.day.on *{color:#fff}
+input[type=range]{width:100%;accent-color:var(--cy);height:32px;margin:0}.pr{padding:10px 0;border-top:1px solid #1a2047}.pr b.v{color:var(--go);font-size:17px}
+canvas{width:100%;height:120px;display:block;background:#080a1a;border-radius:10px;margin-top:8px}
+.tip{border:2px solid var(--go);border-radius:12px;padding:8px 12px;color:var(--go);font:700 15px Orbitron,sans-serif;text-align:center;margin-top:8px}
+.tip.ja{border-color:var(--gr);color:var(--gr)}.tip.no{border-color:var(--rd);color:var(--rd)}
+.st{font-size:12px;font-weight:700;color:var(--mu)}.st.f{color:var(--gr)}.st.l{color:var(--cy)}
+.tm{display:flex;align-items:center;gap:8px;font-weight:600}.tm img{width:22px;height:22px;object-fit:contain}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--cy)}
+.big{white-space:nowrap;font:900 26px Orbitron,sans-serif;color:var(--go)}.info{border:1px solid var(--go);color:var(--go);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+</style></head><body><div class="w" id="app"><p class="mu">Lade …</p></div>
+<script>
+const REPO="scorecodeai/fussball-prognose",AKT="https://github.com/"+REPO+"/actions/workflows/lstm.yml";
+const M={x1:["1X2",["1","X","2"]],x:["Doppelte Chance",["1X","X2","12"]],ou:["O/U 2,5",["OVER 2,5","UNDER 2,5"]],bts:["Beide treffen",["JA","NEIN"]],bts2:["Beide treffen 2. HZ",["JA","NEIN"]],w1:["1. HZ 1X2",["1","X","2"]],w2:["2. HZ 1X2",["1","X","2"]],ht:["1. HZ Doppelte Chance",["1X","X2","12"]],ht2a:["2. HZ Doppelte Chance",["1X","X2","12"]],h2:["2. HZ O/U 0,5",["OVER 0,5","UNDER 0,5"]],fg:["1. Tor",["HEIM","GAST"]],ng2:["2. HZ nächstes Tor",["HEIM","GAST"]]};
+const LIGA={D1:"🇩🇪 Bundesliga",D2:"🇩🇪 2. Bundesliga",E0:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League",E1:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship",E2:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 League One",E3:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 League Two",EC:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 National League",SP1:"🇪🇸 La Liga",SP2:"🇪🇸 Segunda División",I1:"🇮🇹 Serie A",I2:"🇮🇹 Serie B",F1:"🇫🇷 Ligue 1",F2:"🇫🇷 Ligue 2",N1:"🇳🇱 Eredivisie",B1:"🇧🇪 Jupiler Pro League",G1:"🇬🇷 Super League",SC0:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership"};
+const R=[["seq","Spielverlauf je Team","Wie viele letzte Spiele das LSTM liest",[5,8,10,15,20,30]," Spiele"],["neu","Neuronen","Größe des Gedächtnisses",[16,32,64,128,256],""],["ep","Epochen (höchstens)","Wie oft es alle Spiele durchlernt. Es stoppt früher, wenn es nur noch auswendig lernt.",[10,20,30,50,80,100],""],["sa","Trainings-Saisons","Wie weit es zurücklernt",[1,2,3,5,7,10]," Saisons"],["sch","LSTM-Schichten","Wie tief es denkt",[1,2,3],""],["lr","Lernrate","Wie groß ein Lernschritt ist",[.0001,.0005,.001,.003,.01],""],["dr","Dropout","Schutz gegen Auswendiglernen",[0,10,20,30,40,50]," %"],["ba","Batch-Größe","Spiele pro Lernschritt",[32,64,128,256,512],""],["tp","Team-Profil","Merkmale, die es je Team selbst lernt",[4,8,16,32]," Werte"]];
+const STD={seq:10,neu:64,ep:30,sa:10,sch:1,lr:.0005,dr:20,ba:128,tp:4};
+const S={mk:null,tag:null,run:null,kop:""},E={},P={};let SP={},LOGO={},LETZT=0;
+const $=i=>document.getElementById(i),z=x=>String(x).replace(".",","),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const WT=["SO","MO","DI","MI","DO","FR","SA"],wt=d=>WT[new Date(d+"T12:00").getDay()],dm=d=>d.slice(8)+"."+d.slice(5,7)+".",dj=d=>dm(d)+d.slice(0,4);
+const heute=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
+const hol=u=>fetch(u+(u.includes("?")?"":"?t="+Math.floor(Date.now()/6e4))).then(r=>r.ok?r.json():null).catch(()=>null);
+try{Object.assign(P,JSON.parse(localStorage.getItem("lstm_werte")||"{}"))}catch(e){}
+const pw=k=>P[k]||(P[k]={...STD,...(E[k]?E[k].p:{})});
+function merk(){try{localStorage.setItem("lstm_werte",JSON.stringify(P))}catch(e){}}
+const code=(k,p)=>k+";"+Object.keys(STD).map(x=>x+"="+p[x]).join(";");
+/* richtig? 1 ja, 0 nein, null = aus dem Ergebnis nicht erkennbar */
+function win(mk,j,erg,hz){if(!erg)return null;const[h,a]=erg.split(":").map(Number),t=hz?hz.split(":").map(Number):null,s=(x,y)=>x>y?0:x==y?1:2,dc=(x,y)=>[x>=y,x<=y,x!=y][j]?1:0;
+ if(mk=="x1")return +(s(h,a)==j);if(mk=="x")return dc(h,a);if(mk=="ou")return +((h+a>2)==(j==0));if(mk=="bts")return +((h>0&&a>0)==(j==0));
+ if(!t)return null;const[u,v]=t,g=h-u,w=a-v,erst=(x,y)=>x&&y?null:+((j?y:x)>0);
+ return{w1:()=>+(s(u,v)==j),w2:()=>+(s(g,w)==j),ht:()=>dc(u,v),ht2a:()=>dc(g,w),h2:()=>+((g+w>0)==(j==0)),bts2:()=>+((g>0&&w>0)==(j==0)),ng2:()=>erst(g,w),fg:()=>u+v>0?erst(u,v):erst(g,w)}[mk]()}
+function leiste(){const t=[...new Set(Object.keys(SP).map(k=>k.slice(0,10)))].sort(),h=heute();if(!t.length)return"";
+ if(!t.includes(S.tag))S.tag=t.includes(h)?h:t[t.length-1];
+ return `<div class="days" id="days">${t.map(d=>`<button class="day${d==S.tag?" on":""}" onclick="S.tag='${d}';zeig(1)"><b>${d==h?"HEUTE":wt(d)}</b><span>${dm(d)}</span><i>${Object.keys(SP).filter(k=>k.startsWith(d)).length}</i></button>`).join("")}</div>`}
+const anTag=k=>E[k]?Object.keys(E[k].spiele).filter(x=>x.startsWith(S.tag)&&SP[x]).length:0;
+function status(){return S.run?`<div class="info">● GitHub lernt oder rechnet gerade. Danach die Seite neu laden.</div>`:""}
+function start(k,titel){return `<button class="start" onclick="los('${k}')">▶ START · ${titel}</button>`}
+function haupt(){return `<h1>🧠 LSTM · 12 Märkte</h1><p class="mu">Jeder Markt hat sein eigenes LSTM. Keiner sieht den anderen.</p>${status()}${hinweis()}${leiste()}
+<div class="g2">${Object.keys(M).map(k=>{const e=E[k];return `<div class="k" style="margin:0;display:flex;flex-direction:column;justify-content:space-between"><div><h3>${M[k][0]}</h3>${e?`<span class="st f">✅ GELERNT ${dm(e.gelernt.slice(0,10))}</span><div class="mu" style="margin:6px 0">End-Prüfung: <b style="color:var(--go)">${z(e.treffer[1])} %</b><br>${anTag(k)} Tipps am ${dm(S.tag||heute())}</div>`:`<span class="st">○ NICHT GELERNT</span><div class="mu" style="margin:6px 0">Noch keine Tipps</div>`}</div><button class="b" onclick="auf('${k}')">${e?"Tipps öffnen":"Öffnen & Start"}</button></div>`}).join("")}</div>
+<div class="k"><h2>ALLE 12 MÄRKTE</h2><p class="mu">Lernt nacheinander alle Märkte, jeder für sich, mit den Startwerten.</p>${start("alle","ALLE")}</div>`}
+function hinweis(){return S.kop?`<div class="info"><b>Text kopiert ✅</b> Falls nicht: den Text im schwarzen Kasten gedrückt halten und kopieren.<br>1. Auf „Zu GitHub“ tippen<br>2. „Run workflow“ antippen<br>3. Das Feld leeren und den Text einfügen<br>4. Grünen Knopf „Run workflow“ antippen<div style="background:#080a1a;border-radius:8px;padding:8px;margin:8px 0;word-break:break-all;user-select:all;color:#fff">${esc(S.kop)}</div><a class="start" style="text-decoration:none" href="${AKT}" target="_blank" rel="noopener">Zu GitHub →</a></div>`:""}
+function los(k){S.kop=k=="alle"?code("alle",STD):code(k,pw(k));try{navigator.clipboard.writeText(S.kop).catch(()=>{})}catch(e){}zeig();scrollTo(0,0)}
+function regler(k,l){const p=pw(k);return l.map(i=>{const r=R[i],x=Math.max(0,r[3].indexOf(p[r[0]]));return `<div class="pr"><div class="r"><b>${r[1]}</b><b class="v" id="w${i}">${z(r[3][x])}${r[4]}</b></div><div class="mu">${r[2]}</div><input type="range" aria-label="${r[1]}" min="0" max="${r[3].length-1}" value="${x}" oninput="stell('${k}',${i},this.value)"></div>`}).join("")}
+function stell(k,i,v){const r=R[i];pw(k)[r[0]]=r[3][v];$("w"+i).textContent=z(r[3][v])+r[4];merk()}
+function normal(k){P[k]={...STD};merk();zeig(1)}
+function spiele(k){const e=E[k],a=M[k][1],l=Object.keys(e.spiele).filter(x=>x.startsWith(S.tag)&&SP[x]).sort((x,y)=>(LIGA[x.split("|")[1]]||"").localeCompare(LIGA[y.split("|")[1]]||"")||SP[x][0].localeCompare(SP[y][0]));
+ let ja=0,n=0,lg="",h="";l.forEach(x=>{const[,d,t1,t2]=x.split("|"),[zeit,erg,hz]=SP[x],v=e.spiele[x],j=v.indexOf(Math.max(...v)),w=win(k,j,erg,hz);if(w!=null){n++;ja+=w}
+ const lo=t=>`<span class="tm">${LOGO[t]?`<img src="logos/${esc(LOGO[t])}" alt="" loading="lazy">`:""}${esc(t)}</span>`;
+ if(d!=lg){h+=`<h3 style="margin-top:16px">${LIGA[d]||esc(d)}</h3>`;lg=d}
+ h+=`<div class="pr" style="margin-top:6px"><div class="r"><div>${lo(t1)}${lo(t2)}</div><div style="text-align:right">${erg?`<b style="font-size:18px">${esc(erg)}</b>${hz?`<div class="mu">HZ ${esc(hz)}</div>`:""}`:`<span class="mu">${esc(zeit)}</span>`}</div></div><div class="tip ${w==1?"ja":w==0?"no":""}">${a[j]}${w==1?" ✓":w==0?" ✕":""}</div><div class="mu" style="margin-top:5px;text-align:center">${v.map((q,i)=>a[i]+" "+z(q)+" %").join(" · ")}</div></div>`});
+ return `<div class="k"><div class="r"><h2>⚽ TIPPS ${dm(S.tag||heute())}</h2>${n?`<b>${ja} / ${n} richtig</b>`:""}</div>${h||'<p class="mu">Für diesen Tag gibt es keine Tipps.</p>'}</div>`}
+function pruef(k){const e=E[k],a=M[k][1];return `<div class="k"><h2>🔍 EHRLICHE PRÜFUNG</h2><div class="r" style="margin-top:8px"><div><b>End-Prüfung</b><div class="mu">${e.n[2].toLocaleString("de-DE")} Spiele, die das Netz nie gesehen hat (${dj(e.von)} – ${dj(e.bis)})</div></div><span class="big">${z(e.treffer[1])} %</span></div>
+<div class="pr">${e.tipps.map((t,i)=>`<div class="r"><span>Tipp ${a[i]}</span><span class="mu">${t[0].toLocaleString("de-DE")}× getippt${t[0]?` · ${z((100*t[1]/t[0]).toFixed(1))} % richtig`:""}</span></div>`).join("")}</div>
+<div class="pr r"><div><b>Einstell-Prüfung</b><div class="mu">Zum Vergleichen, wenn du Regler änderst</div></div><b>${z(e.treffer[0])} %</b></div>${k=="fg"||k=="ng2"?'<p class="mu">⚠️ Gezählt sind nur Spiele, bei denen das Tor aus Halbzeit- und Endstand eindeutig ist. In allen Spielen kann die Trefferquote anders sein.</p>':""}</div>
+<div class="k"><h2>📈 LERNKURVE</h2><p class="mu">Tiefer ist besser. Beste Epoche: ${e.epoche}</p><canvas id="cv" width="700" height="240"></canvas><p class="mu"><span style="color:var(--cy)">━ Lernen</span> &nbsp; <span style="color:var(--mg)">━ Prüfung</span></p></div>`}
+function markt(k){const e=E[k],set=`<div class="k"><h2>🎛 EINSTELLUNGEN</h2><p class="mu">Gelten nur für ${M[k][0]}</p>${regler(k,[0,1,2,3])}<details><summary>⚙️ Profi-Werte (5)</summary>${regler(k,[4,5,6,7,8])}</details>${start(k,M[k][0])}<button class="b" style="margin-top:10px" onclick="normal('${k}')">↺ Startwerte</button></div>`;
+ return `<button class="b" onclick="zu()">← Alle Märkte</button><div class="r" style="margin:14px 0 4px"><h1>${M[k][0]}</h1><span class="st ${e?"f":""}">${e?"✅ GELERNT":"○ NICHT GELERNT"}</span></div>${status()}${hinweis()}${e?leiste()+spiele(k)+pruef(k)+set:set}`}
+function mal(k){const c=$("cv");if(!c)return;const x=c.getContext("2d"),v=E[k].kurve,f=v.flat(),lo=Math.min(...f),hi=Math.max(...f),n=Math.max(1,v.length-1);
+ [["#22e4ff",0],["#e449ff",1]].forEach(([s,i])=>{x.strokeStyle=s;x.lineWidth=5;x.beginPath();v.forEach((w,t)=>x.lineTo(12+t/n*676,220-(w[i]-lo)/((hi-lo)||1)*200));x.stroke()});
+ const b=12+(E[k].epoche-1)/n*676;x.setLineDash([8,8]);x.lineWidth=2;x.strokeStyle="#ffd166";x.beginPath();x.moveTo(b,0);x.lineTo(b,240);x.stroke()}
+function auf(k){LETZT=scrollY;S.mk=k;S.kop="";zeig();scrollTo(0,0)}function zu(){S.mk=null;S.kop="";zeig();scrollTo(0,LETZT)}
+function zeig(bleib){const y=scrollY;$("app").innerHTML=S.mk?markt(S.mk):haupt();if(S.mk&&E[S.mk])mal(S.mk);const d=$("days"),o=d&&d.querySelector(".on");if(o)d.scrollLeft=o.offsetLeft-d.offsetLeft-d.clientWidth/2+o.clientWidth/2;if(bleib)scrollTo(0,y)}
+(async()=>{const[sp,da,lo]=await Promise.all([hol("lstm/spiele.json"),hol("daten.json"),hol("logos/logos.json"),...Object.keys(M).map(async k=>{const e=await hol("lstm/"+k+".json");if(e)E[k]=e})]);
+ SP=sp||{};LOGO=lo||{};((da&&da.spiele)||[]).forEach(s=>{const k=[s.datum,s.liga,s.heim,s.gast].join("|"),a=SP[k]||["","",""];SP[k]=[s.zeit||a[0],s.ergebnis||a[1],s.ergebnis_ht||a[2]]});zeig();
+ const r=await hol("https://api.github.com/repos/"+REPO+"/actions/workflows/lstm.yml/runs?per_page=1");const w=r&&r.workflow_runs&&r.workflow_runs[0];if(w&&w.status!="completed"){S.run=1;zeig(1)}})();
+</script></body></html>
