@@ -75,19 +75,26 @@ def saison():
             d.columns = ["Home", "Away", "HG", "AG", *STAT_SPALTEN, "Date"]
             d["Div"] = liga
             d["Date"] = pd.to_datetime(d["Date"], dayfirst=True, errors="coerce")
-            teile.append(d[SPALTEN])
-        except Exception:
-            pass
+            teile.append(d.reindex(columns=SPALTEN))      # HE/AE (ClubElo) gibt es hier nicht -> leer statt Fehler
+        except Exception as ex:
+            print(f"⚠️ Saison {liga} nicht geladen: {str(ex)[:100]}", flush=True)
     return pd.concat(teile) if teile else pd.DataFrame(columns=SPALTEN)
 
 
 def alle_spiele():
-    df = pd.concat([historie(), saison()])
+    hist = historie()
+    df = pd.concat([hist, saison()])
     df["HG"] = pd.to_numeric(df["HG"], errors="coerce")
     df["AG"] = pd.to_numeric(df["AG"], errors="coerce")
     df = df.dropna(subset=["Date", "Home", "Away", "HG", "AG"])
     df = df.drop_duplicates(subset=["Div", "Date", "Home", "Away"], keep="last")
-    return df.sort_values("Date").reset_index(drop=True)
+    # ClubElo steht nur in der Historie: bei doppelten Spielen zurueckholen
+    k = ["Div", "Date", "Home", "Away"]
+    elo = hist.dropna(subset=["HE"])[k + ["HE", "AE"]].drop_duplicates(k)
+    df = df.drop(columns=["HE", "AE"]).merge(elo, on=k, how="left")[SPALTEN]
+    df = df.sort_values("Date").reset_index(drop=True)
+    print(f"📅 Historie: {len(df)} Spiele bis {df['Date'].max().date()}", flush=True)
+    return df
 
 
 def kommende_spiele():
